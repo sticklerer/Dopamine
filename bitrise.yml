@@ -45,6 +45,7 @@ workflows:
                     Path("BaseBin/launchdhook/Makefile"),
                     Path("BaseBin/jbctl/Makefile"),
                     Path("BaseBin/boomerang/Makefile"),
+                    Path("Packages/libkrw-provider/Makefile"),
                 ]
                 old_arches = "-arch arm64 -arch arm64e"
                 for makefile in makefiles:
