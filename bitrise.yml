@@ -20,7 +20,7 @@ workflows:
                 set -x
 
                 cd "$BITRISE_SOURCE_DIR"
-                brew install dpkg ldid libarchive
+                brew install dpkg ldid libarchive openssl@3
 
                 export THEOS="$BITRISE_SOURCE_DIR/.theos"
                 git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$THEOS"
@@ -29,7 +29,8 @@ workflows:
 
                 TRUSTCACHE_DIR="$BITRISE_SOURCE_DIR/.trustcache"
                 git clone --depth 1 https://github.com/CRKatri/trustcache.git "$TRUSTCACHE_DIR"
-                make -C "$TRUSTCACHE_DIR"
+                OPENSSL_PREFIX="$(brew --prefix openssl@3)"
+                make -C "$TRUSTCACHE_DIR" OPENSSL=1 CFLAGS="-DOPENSSL -I$OPENSSL_PREFIX/include" LDFLAGS="-L$OPENSSL_PREFIX/lib"
                 export PATH="$TRUSTCACHE_DIR:$PATH"
 
                 (cd Application/Dopamine/Resources && bash download_bootstraps.sh)
