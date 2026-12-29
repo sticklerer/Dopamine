@@ -1,0 +1,70 @@
+format_version: "17"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: other
+
+workflows:
+  primary:
+    meta:
+      bitrise.io:
+        stack: osx-xcode-latest-stable
+    steps:
+      - git-clone@8:
+          inputs:
+            - update_submodules: "yes"
+      - script@1:
+          title: Build both Dopamine IPAs
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                set -x
+
+                cd "$BITRISE_SOURCE_DIR"
+                brew install dpkg ldid libarchive
+
+                export THEOS="$BITRISE_SOURCE_DIR/.theos"
+                git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$THEOS"
+                mkdir -p "$THEOS/sdks"
+                ln -s "$(xcrun --sdk iphoneos --show-sdk-path)" "$THEOS/sdks/iPhoneOS.sdk"
+
+                TRUSTCACHE_DIR="$BITRISE_SOURCE_DIR/.trustcache"
+                git clone --depth 1 https://github.com/CRKatri/trustcache.git "$TRUSTCACHE_DIR"
+                make -C "$TRUSTCACHE_DIR"
+                export PATH="$TRUSTCACHE_DIR:$PATH"
+
+                (cd Application/Dopamine/Resources && bash download_bootstraps.sh)
+
+                python3 - <<'PY'
+                from pathlib import Path
+
+                makefile = Path("BaseBin/ChOma/Makefile")
+                text = makefile.read_text()
+                old_arches = "-arch arm64 -arch arm64e"
+                if old_arches not in text:
+                    raise SystemExit("Could not find ChOma iOS architecture list")
+                makefile.write_text(text.replace(old_arches, "-arch arm64", 1))
+                PY
+
+                make -C BaseBin/ChOma clean-output
+                mkdir -p "$BITRISE_DEPLOY_DIR"
+
+                build_and_collect() {
+                  mode="$1"
+                  label="$2"
+                  make clean
+                  make BUILD_STANDALONE="$mode" NIGHTLY=0 all
+
+                  test -f Application/Dopamine.ipa
+                  cp Application/Dopamine.ipa "$BITRISE_DEPLOY_DIR/Dopamine-${label}.ipa"
+                  if [ -f Application/Dopamine.tipa ]; then
+                    cp Application/Dopamine.tipa "$BITRISE_DEPLOY_DIR/Dopamine-${label}.tipa"
+                  fi
+                }
+
+                build_and_collect 0 rootless
+                build_and_collect 1 standalone
+      - deploy-to-bitrise-io@2: {}
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-latest-stable
