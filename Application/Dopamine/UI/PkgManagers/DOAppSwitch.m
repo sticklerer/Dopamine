@@ -26,13 +26,13 @@
     self = [super init];
     if (self) {
         self.hapticGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-        UITapGestureRecognizer *tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleTap:)];
-        [self addGestureRecognizer:tapGesture];
+        [self addTarget:self action:@selector(toggleSelection) forControlEvents:UIControlEventTouchUpInside];
         
         self.iconView = [[UIImageView alloc] initWithImage:icon];
         self.iconView.layer.masksToBounds = YES;
         self.iconView.contentMode = UIViewContentModeScaleAspectFill;
         self.iconView.layer.cornerCurve = kCACornerCurveContinuous;
+        self.iconView.userInteractionEnabled = NO;
         self.iconView.translatesAutoresizingMaskIntoConstraints = NO;
 
         [self addSubview:self.iconView];
@@ -49,6 +49,7 @@
         stackView.alignment = UIStackViewAlignmentCenter;
         stackView.spacing = 7;
         stackView.translatesAutoresizingMaskIntoConstraints = NO;
+        stackView.userInteractionEnabled = NO;
 
         UILabel *label = [[UILabel alloc] init];
         label.text = title;
@@ -87,8 +88,7 @@
     self.selector.tintColor = selected ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5];
 }
 
-- (void)handleTap:(UITapGestureRecognizer *)recognizer {
-    if (recognizer.state != UIGestureRecognizerStateRecognized) return;
+- (void)toggleSelection {
     [self.hapticGenerator impactOccurred];
     [UIView animateWithDuration:0.2 animations:^{
         self.iconView.alpha = 1.0;
