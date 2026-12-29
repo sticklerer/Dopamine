@@ -44,6 +44,7 @@ workflows:
                     Path("BaseBin/libjailbreak/Makefile"),
                     Path("BaseBin/launchdhook/Makefile"),
                     Path("BaseBin/jbctl/Makefile"),
+                    Path("BaseBin/boomerang/Makefile"),
                 ]
                 old_arches = "-arch arm64 -arch arm64e"
                 for makefile in makefiles:
@@ -51,6 +52,13 @@ workflows:
                     if old_arches not in text:
                         raise SystemExit(f"Could not find universal iOS architecture list in {makefile}")
                     makefile.write_text(text.replace(old_arches, "-arch arm64", 1))
+
+                rootlesshooks = Path("BaseBin/rootlesshooks/Makefile")
+                text = rootlesshooks.read_text()
+                old_theos_arches = "ARCHS = arm64 arm64e"
+                if old_theos_arches not in text:
+                    raise SystemExit("Could not find rootlesshooks architecture list")
+                rootlesshooks.write_text(text.replace(old_theos_arches, "ARCHS = arm64", 1))
                 PY
 
                 make -C BaseBin/ChOma clean-output
