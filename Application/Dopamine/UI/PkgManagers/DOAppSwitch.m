@@ -83,7 +83,7 @@
 }
 
 -(void)setSelected:(BOOL)selected {
-    _selected = selected;
+    [super setSelected:selected];
     self.selector.image = selected ? [UIImage systemImageNamed:@"checkmark.circle.fill"] : [UIImage systemImageNamed:@"circle"];
     self.selector.tintColor = selected ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5];
 }

@@ -11,7 +11,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface DOAppSwitch : UIControl
 
-@property (nonatomic, assign) BOOL selected;
 @property (nonatomic) void (^onSwitch)(BOOL);
 
 -(id)initWithIcon:(UIImage *)icon title:(NSString *)title;
