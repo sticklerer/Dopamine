@@ -124,7 +124,7 @@
     self.pkgManagerPickerView.translatesAutoresizingMaskIntoConstraints = NO;
     self.pkgManagerPickerView.alpha = 0.0;
 
-    [self addSubview:self.pkgManagerPickerView];
+    [window addSubview:self.pkgManagerPickerView];
 
     [NSLayoutConstraint activateConstraints:@[
        [self.pkgManagerPickerView.leadingAnchor constraintEqualToAnchor:window.leadingAnchor],
