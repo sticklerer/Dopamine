@@ -46,6 +46,19 @@ jobs:
         working-directory: Application/Dopamine/Resources
         run: bash download_bootstraps.sh
 
+      - name: Build ChOma with the compatible ARM64 slice
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          makefile = Path("BaseBin/ChOma/Makefile")
+          text = makefile.read_text()
+          arm64e_arches = "-arch arm64 -arch arm64e"
+          if arm64e_arches not in text:
+              raise SystemExit("Could not find ChOma iOS architecture list")
+          makefile.write_text(text.replace(arm64e_arches, "-arch arm64", 1))
+          PY
+
       - name: Build IPA and standalone package
         run: make BUILD_STANDALONE=${{ matrix.standalone }} NIGHTLY=0 all
 
