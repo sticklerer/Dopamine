@@ -38,12 +38,19 @@ workflows:
                 python3 - <<'PY'
                 from pathlib import Path
 
-                makefile = Path("BaseBin/ChOma/Makefile")
-                text = makefile.read_text()
+                makefiles = [
+                    Path("BaseBin/ChOma/Makefile"),
+                    Path("BaseBin/XPF/Makefile"),
+                    Path("BaseBin/libjailbreak/Makefile"),
+                    Path("BaseBin/launchdhook/Makefile"),
+                    Path("BaseBin/jbctl/Makefile"),
+                ]
                 old_arches = "-arch arm64 -arch arm64e"
-                if old_arches not in text:
-                    raise SystemExit("Could not find ChOma iOS architecture list")
-                makefile.write_text(text.replace(old_arches, "-arch arm64", 1))
+                for makefile in makefiles:
+                    text = makefile.read_text()
+                    if old_arches not in text:
+                        raise SystemExit(f"Could not find universal iOS architecture list in {makefile}")
+                    makefile.write_text(text.replace(old_arches, "-arch arm64", 1))
                 PY
 
                 make -C BaseBin/ChOma clean-output
