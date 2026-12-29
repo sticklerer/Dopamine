@@ -26,6 +26,8 @@
     self = [super init];
     if (self) {
         self.hapticGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+        UITapGestureRecognizer *tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleTap:)];
+        [self addGestureRecognizer:tapGesture];
         
         self.iconView = [[UIImageView alloc] initWithImage:icon];
         self.iconView.layer.masksToBounds = YES;
@@ -85,14 +87,9 @@
     self.selector.tintColor = selected ? [UIColor whiteColor] : [UIColor colorWithWhite:1.0 alpha:0.5];
 }
 
--(void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    [super touchesBegan:touches withEvent:event];
+- (void)handleTap:(UITapGestureRecognizer *)recognizer {
+    if (recognizer.state != UIGestureRecognizerStateRecognized) return;
     [self.hapticGenerator impactOccurred];
-    self.iconView.alpha = 0.75;
-}
-
--(void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    [super touchesEnded:touches withEvent:event];
     [UIView animateWithDuration:0.2 animations:^{
         self.iconView.alpha = 1.0;
     }];
@@ -100,13 +97,6 @@
     if (self.onSwitch) {
         self.onSwitch(self.selected);
     }
-}
-
--(void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    [super touchesCancelled:touches withEvent:event];
-    [UIView animateWithDuration:0.2 animations:^{
-        self.iconView.alpha = 1.0;
-    }];
 }
 
 @end
