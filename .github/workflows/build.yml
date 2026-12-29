@@ -1,0 +1,62 @@
+name: Build Dopamine packages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 4.x
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build standalone mode ${{ matrix.standalone }}
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        standalone: [0, 1]
+
+    env:
+      THEOS: ${{ runner.temp }}/theos
+
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: brew install dpkg ldid libarchive
+
+      - name: Set up Theos
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/sdks"
+          ln -s "$(xcrun --sdk iphoneos --show-sdk-path)" "$THEOS/sdks/iPhoneOS.sdk"
+
+      - name: Build trustcache
+        run: |
+          git clone --depth 1 https://github.com/CRKatri/trustcache.git "$RUNNER_TEMP/trustcache"
+          make -C "$RUNNER_TEMP/trustcache"
+          echo "$RUNNER_TEMP/trustcache" >> "$GITHUB_PATH"
+
+      - name: Download Procursus bootstraps
+        working-directory: Application/Dopamine/Resources
+        run: bash download_bootstraps.sh
+
+      - name: Build IPA and standalone package
+        run: make BUILD_STANDALONE=${{ matrix.standalone }} NIGHTLY=0 all
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dopamine-standalone-${{ matrix.standalone }}
+          path: |
+            Application/Dopamine.ipa
+            Application/Dopamine.tipa
+            Standalone/Dopamine.tar
+          if-no-files-found: error
+          retention-days: 7
